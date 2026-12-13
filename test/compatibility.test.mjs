@@ -7,6 +7,7 @@ function test_compatibility(check) {
  let n=0;for(const w of schemas)for(const r of schemas){if(check(w,r).compatible!==messages(w).every(m=>accepts(r,m)))throw Error("directional oracle mismatch");n++}
  const schema=schemas[0];
  for(const x of [{version:2,fields:[]},{version:1,fields:[{name:"a",type:"unknown",required:true}]},{version:1,fields:[{name:"a",type:"bool",required:true},{name:"a",type:"bool",required:false}]}]){let rejected=false;try{check(x,schema)}catch{rejected=true}if(!rejected)throw Error("malformed accepted");n++}
+ for(const x of [{version:1,fields:[{name:"a\n",type:"bool",required:true}]},{version:1,fields:new Array(1)},{version:1,fields:Object.assign([],{extra:true})},Object.assign(Object.create({version:1}),{fields:[],extra:1}),{version:1,fields:[Object.assign(Object.create({required:true}),{name:"a",type:"bool",extra:1})]}]){let rejected=false;try{check(x,schema)}catch{rejected=true}if(!rejected)throw Error("invalid schema accepted");n++}
  return n;
 }
 console.log('Compatibility checks passed:',test_compatibility(compatibility));
