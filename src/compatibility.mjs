@@ -1,9 +1,11 @@
 export function compatibility(writer,reader) {
  const validate=s=>{
-  if(!s||s.version!==1||!Array.isArray(s.fields)||Object.keys(s).length!==2)throw Error("unsupported schema");
+  if(!s||s.version!==1||!Array.isArray(s.fields)||Object.keys(s).length!==2||!Object.hasOwn(s,"version")||!Object.hasOwn(s,"fields")||s.fields.length>10000||Object.keys(s.fields).length!==s.fields.length)throw Error("unsupported schema");
   const out=new Map();
-  for(const f of s.fields){
-   if(!f||Object.keys(f).length!==3||typeof f.name!=="string"||!/^[a-z][a-z0-9_]{0,127}$/.test(f.name)||!["bool","i64","string","bytes"].includes(f.type)||typeof f.required!=="boolean"||out.has(f.name))throw Error("invalid field");
+  for(let i=0;i<s.fields.length;i++){
+   if(!Object.hasOwn(s.fields,i))throw Error("sparse fields");
+   const f=s.fields[i];
+   if(!f||Object.keys(f).length!==3||!["name","type","required"].every(k=>Object.hasOwn(f,k))||typeof f.name!=="string"||!/^[a-z][a-z0-9_]{0,127}$(?![\s\S])/.test(f.name)||!["bool","i64","string","bytes"].includes(f.type)||typeof f.required!=="boolean"||out.has(f.name))throw Error("invalid field");
    out.set(f.name,f);
   }return out;
  };
