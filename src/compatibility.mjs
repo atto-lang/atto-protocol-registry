@@ -1,4 +1,5 @@
-export function compatibility(writer,reader) {
+export function compatibility(writer,reader,unknown_fields="ignore") {
+ if(unknown_fields!=="ignore"&&unknown_fields!=="reject")throw Error("unsupported unknown field policy");
  const validate=s=>{
   if(!s||s.version!==1||!Array.isArray(s.fields)||Object.keys(s).length!==2||!Object.hasOwn(s,"version")||!Object.hasOwn(s,"fields")||s.fields.length>10000||Object.keys(s.fields).length!==s.fields.length)throw Error("unsupported schema");
   const out=new Map();
@@ -15,5 +16,6 @@ export function compatibility(writer,reader) {
   if(f.required&&(!from||!from.required))reasons.push({field:name,reason:"required_field_not_guaranteed"});
   if(from&&from.type!==f.type)reasons.push({field:name,reason:"type_mismatch"});
  }
+ if(unknown_fields==="reject")for(const name of w.keys())if(!r.has(name))reasons.push({field:name,reason:"unknown_writer_field"});
  return {compatible:reasons.length===0,reasons:reasons.sort((a,b)=>a.field<b.field?-1:a.field>b.field?1:a.reason<b.reason?-1:a.reason>b.reason?1:0)};
 }
